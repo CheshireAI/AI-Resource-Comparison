@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>AI vs Beef Water Footprint</title>
+    <style>
+        :root {
+            --gemini: #4285F4;
+            --gpt: #10a37f;
+            --claude: #d97757;
+            --ds-azure: #8e44ad;
+            --ds-local: #c0392b;
+            --text-main: #111;
+            --text-muted: #555;
+            --tab-bg: #f0f2f5;
+            --tab-active: #fff;
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0; 
+            padding: 0;
+            width: 100%; 
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #ffffff;
+            color: var(--text-main);
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-height: 100%;
+            padding: 4% 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header { text-align: center; flex-shrink: 0; margin-bottom: 2%; }
+        h2 { margin: 0 0 5px 0; font-size: clamp(1.2rem, 4vw, 2.2rem); letter-spacing: -0.5px; }
+        .subtitle { color: var(--text-muted); margin: 0; font-size: clamp(0.8rem, 2vw, 1.1rem); line-height: 1.3; }
+        
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--tab-bg);
+            flex-shrink: 0;
+            scrollbar-width: none;
+            justify-content: flex-start;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        
+        .tab-btn {
+            background: var(--tab-bg);
+            border: 1px solid #e0e0e0;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            font-weight: 700;
+            color: var(--text-muted);
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .tab-btn.active {
+            background: var(--tab-active);
+            color: var(--text-main);
+            border-color: #aaa;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .tab-content { display: none; flex-direction: column; flex-shrink: 0; width: 100%; }
+        .tab-content.active { display: flex; }
+
+        .beef-title {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 800;
+            margin: 10px 0 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .beef-title span {
+            font-weight: 700;
+            color: #d35400;
+            font-size: clamp(0.8rem, 2vw, 1.1rem);
+            background: #fdf2e9;
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+        
+        .bars-container {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(12px, 3vw, 20px);
+            width: 100%;
+        }
+        .bar-row { display: flex; align-items: center; width: 100%; }
+        .ai-label {
+            width: clamp(90px, 25%, 150px);
+            font-size: clamp(0.7rem, 2vw, 1rem);
+            font-weight: 700;
+            padding-right: 10px;
+            line-height: 1.2;
+        }
+        .bar-wrapper {
+            flex-grow: 1;
+            background-color: #ecf0f1;
+            border-radius: 6px;
+            position: relative;
+            height: clamp(28px, 6vw, 42px);
+        }
+        .bar {
+            height: 100%;
+            border-radius: 6px;
+            position: absolute;
+            left: 0; top: 0;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bar-text {
+            position: absolute;
+            left: 10px; top: 50%;
+            transform: translateY(-50%);
+            font-size: clamp(0.7rem, 2vw, 1rem);
+            font-weight: 800;
+            z-index: 2;
+            text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+        }
+        
+        .b-gemini { background-color: var(--gemini); }
+        .b-gpt { background-color: var(--gpt); }
+        .b-claude { background-color: var(--claude); }
+        .b-ds-az { background-color: var(--ds-azure); }
+        .b-ds-loc { background-color: var(--ds-local); }
+
+        .sources-box {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: clamp(10px, 3vw, 20px);
+            margin-top: 25px;
+            width: 100%;
+        }
+        .source-item { font-size: clamp(0.65rem, 1.8vw, 0.9rem); color: var(--text-muted); line-height: 1.4; margin-bottom: 8px; word-break: break-word; }
+        .source-item:last-child { margin-bottom: 0; }
+        .source-item strong { color: #2c3e50; font-size: clamp(0.7rem, 2vw, 1rem); }
+        .source-item a { color: #3498db; text-decoration: none; font-weight: 600; }
+        .source-item a:hover { text-decoration: underline; }
+
+        @media (min-width: 600px) {
+            .tabs { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>AI Prompts per 1 kg of Beef</h2>
+        <div class="subtitle">Comparing agricultural blue water footprints to AI operational water consumption.</div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'feedlot')">US Feedlot</button>
+        <button class="tab-btn" onclick="openTab(event, 'aus')">AUS Grass</button>
+        <button class="tab-btn" onclick="openTab(event, 'irish')">Irish</button>
+        <button class="tab-btn" onclick="openTab(event, 'brazil')">Brazil</button>
+        <button class="tab-btn" onclick="openTab(event, 'uk')">UK Avg</button>
+        <button class="tab-btn" onclick="openTab(event, 'france')">France</button>
+    </div>
+    
+    <div id="feedlot" class="tab-content active" data-source='• US Feedlot (2,275 L/kg) <a href="https://doi.org/10.1093/jas/skac297" target="_blank">[Rotz et al., 2022]</a>'>
+        <div class="beef-title">US Feedlot (Grain-Finished) <span>2,275 L/kg</span></div>
+        <div class="bars-container">
+            <div class="bar-row"><div class="ai-label">Gemini (0.26mL)</div><div class="bar-wrapper"><div class="bar b-gemini" style="width: 100%;"></div><span class="bar-text">8,750,000 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">GPT-4o (1.78mL)</div><div class="bar-wrapper"><div class="bar b-gpt" style="width: 14.6%;"></div><span class="bar-text">1,278,089 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">Claude 3.7 (2.52mL)</div><div class="bar-wrapper"><div class="bar b-claude" style="width: 10.3%;"></div><span class="bar-text">902,777 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek AZ (34mL)</div><div class="bar-wrapper"><div class="bar b-ds-az" style="width: 0.76%;"></div><span class="bar-text">66,911 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek Loc (200mL)</div><div class="bar-wrapper"><div class="bar b-ds-loc" style="width: 0.13%;"></div><span class="bar-text">11,375 Prompts</span></div></div>
+        </div>
+    </div>
+
+    <div id="aus" class="tab-content" data-source='• AUS Grass-Fed (540 L/kg) <a href="https://doi.org/10.1007/s11367-011-0346-y" target="_blank">[Ridoutt et al., 2012]</a>'>
+        <div class="beef-title">Australian Grass-Fed (Max) <span>540 L/kg</span></div>
+        <div class="bars-container">
+            <div class="bar-row"><div class="ai-label">Gemini (0.26mL)</div><div class="bar-wrapper"><div class="bar b-gemini" style="width: 100%;"></div><span class="bar-text">2,076,923 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">GPT-4o (1.78mL)</div><div class="bar-wrapper"><div class="bar b-gpt" style="width: 14.6%;"></div><span class="bar-text">303,370 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">Claude 3.7 (2.52mL)</div><div class="bar-wrapper"><div class="bar b-claude" style="width: 10.3%;"></div><span class="bar-text">214,285 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek AZ (34mL)</div><div class="bar-wrapper"><div class="bar b-ds-az" style="width: 0.76%;"></div><span class="bar-text">15,882 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek Loc (200mL)</div><div class="bar-wrapper"><div class="bar b-ds-loc" style="width: 0.13%;"></div><span class="bar-text">2,700 Prompts</span></div></div>
+        </div>
+    </div>
+    
+    <div id="irish" class="tab-content" data-source='• Irish Pasture (169 L/kg) <a href="https://doi.org/10.1017/S1751731117002865" target="_blank">[Murphy et al., 2018]</a>'>
+        <div class="beef-title">Irish Pasture Beef <span>169 L/kg</span></div>
+        <div class="bars-container">
+            <div class="bar-row"><div class="ai-label">Gemini (0.26mL)</div><div class="bar-wrapper"><div class="bar b-gemini" style="width: 100%;"></div><span class="bar-text">650,000 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">GPT-4o (1.78mL)</div><div class="bar-wrapper"><div class="bar b-gpt" style="width: 14.6%;"></div><span class="bar-text">94,943 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">Claude 3.7 (2.52mL)</div><div class="bar-wrapper"><div class="bar b-claude" style="width: 10.3%;"></div><span class="bar-text">67,063 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek AZ (34mL)</div><div class="bar-wrapper"><div class="bar b-ds-az" style="width: 0.76%;"></div><span class="bar-text">4,970 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek Loc (200mL)</div><div class="bar-wrapper"><div class="bar b-ds-loc" style="width: 0.13%;"></div><span class="bar-text">845 Prompts</span></div></div>
+        </div>
+    </div>
+
+    <div id="brazil" class="tab-content" data-source='• Brazil Amazon (129 L/kg) <a href="https://doi.org/10.1590/0103-8478cr20190294" target="_blank">[Rodrigues Junior &amp; Dziedzic, 2021]</a>'>
+        <div class="beef-title">Brazil Amazon Grass-Fed <span>129 L/kg</span></div>
+        <div class="bars-container">
+            <div class="bar-row"><div class="ai-label">Gemini (0.26mL)</div><div class="bar-wrapper"><div class="bar b-gemini" style="width: 100%;"></div><span class="bar-text">496,153 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">GPT-4o (1.78mL)</div><div class="bar-wrapper"><div class="bar b-gpt" style="width: 14.6%;"></div><span class="bar-text">72,471 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">Claude 3.7 (2.52mL)</div><div class="bar-wrapper"><div class="bar b-claude" style="width: 10.3%;"></div><span class="bar-text">51,190 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek AZ (34mL)</div><div class="bar-wrapper"><div class="bar b-ds-az" style="width: 0.76%;"></div><span class="bar-text">3,794 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek Loc (200mL)</div><div class="bar-wrapper"><div class="bar b-ds-loc" style="width: 0.13%;"></div><span class="bar-text">645 Prompts</span></div></div>
+        </div>
+    </div>
+
+    <div id="uk" class="tab-content" data-source='• UK Avg (67 L/kg) <a href="https://projectblue.blob.core.windows.net/media/Default/Research%20Papers/roadmap_3_-_down_to_earth_180112-final-report.pdf" target="_blank">[EBLEX/AHDB, 2011]</a>'>
+        <div class="beef-title">UK National Average <span>67 L/kg</span></div>
+        <div class="bars-container">
+            <div class="bar-row"><div class="ai-label">Gemini (0.26mL)</div><div class="bar-wrapper"><div class="bar b-gemini" style="width: 100%;"></div><span class="bar-text">257,692 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">GPT-4o (1.78mL)</div><div class="bar-wrapper"><div class="bar b-gpt" style="width: 14.6%;"></div><span class="bar-text">37,640 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">Claude 3.7 (2.52mL)</div><div class="bar-wrapper"><div class="bar b-claude" style="width: 10.3%;"></div><span class="bar-text">26,587 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek AZ (34mL)</div><div class="bar-wrapper"><div class="bar b-ds-az" style="width: 0.76%;"></div><span class="bar-text">1,970 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek Loc (200mL)</div><div class="bar-wrapper"><div class="bar b-ds-loc" style="width: 0.13%;"></div><span class="bar-text">335 Prompts</span></div></div>
+        </div>
+    </div>
+
+    <div id="france" class="tab-content" data-source='• French Pasture (50 L/kg) <a href="https://cccfarming.eu/results/wp-outputs-deliveries/files/wp4/FinalReport_CCCFg_INRAE_IDELE.pdf" target="_blank">[Idele/INRAE, 2023]</a>'>
+        <div class="beef-title">French Rainfed Pasture <span>50 L/kg</span></div>
+        <div class="bars-container">
+            <div class="bar-row"><div class="ai-label">Gemini (0.26mL)</div><div class="bar-wrapper"><div class="bar b-gemini" style="width: 100%;"></div><span class="bar-text">192,307 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">GPT-4o (1.78mL)</div><div class="bar-wrapper"><div class="bar b-gpt" style="width: 14.6%;"></div><span class="bar-text">28,089 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">Claude 3.7 (2.52mL)</div><div class="bar-wrapper"><div class="bar b-claude" style="width: 10.3%;"></div><span class="bar-text">19,841 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek AZ (34mL)</div><div class="bar-wrapper"><div class="bar b-ds-az" style="width: 0.76%;"></div><span class="bar-text">1,470 Prompts</span></div></div>
+            <div class="bar-row"><div class="ai-label">DeepSeek Loc (200mL)</div><div class="bar-wrapper"><div class="bar b-ds-loc" style="width: 0.13%;"></div><span class="bar-text">250 Prompts</span></div></div>
+        </div>
+    </div>
+
+    <div class="sources-box">
+        <div class="source-item">
+            <strong>AI Sources:</strong><br>
+            • Gemini (0.26mL) <a href="https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference/" target="_blank">[Google Cloud, 2025]</a><br>
+            • GPT-4o, Claude 3.7, DeepSeek-R1 <a href="https://arxiv.org/abs/2505.09598" target="_blank">[Jegham et al., 2025]</a>
+        </div>
+        <div id="dynamic-beef-source" class="source-item">
+            <strong>Beef Source:</strong><br>
+            • US Feedlot (2,275 L/kg) <a href="https://doi.org/10.1093/jas/skac297" target="_blank">[Rotz et al., 2022]</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove("active");
+        }
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        
+        const activeTab = document.getElementById(tabName);
+        activeTab.classList.add("active");
+        evt.currentTarget.classList.add("active");
+        
+        document.getElementById('dynamic-beef-source').innerHTML = '<strong>Beef Source:</strong><br>' + activeTab.getAttribute('data-source');
+    }
+</script>
+
+</body>
+</html>
